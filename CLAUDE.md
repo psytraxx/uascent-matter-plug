@@ -1,6 +1,6 @@
 # uascent-matter-plug
 
-XIAO nRF52840 **Sense** firmware on the nRF Connect SDK (Zephyr).
+XIAO nRF52840 (plain, board target `xiao_ble`) firmware on the nRF Connect SDK (Zephyr).
 This is a west/CMake project; do not add `platformio.ini` or Arduino sources.
 
 The app is a **Matter smart plug**: the XIAO replaces the BK7231N module in an
@@ -31,17 +31,7 @@ machine at default parallelism. Pass
 
 ## Hardware
 
-Board target is **`xiao_ble`** (plain, no IMU/microphone) — confirmed by
-physical inspection of the board. The plain and Sense variants share the
-same D0–D10 connector pinout (`seeed_xiao_connector.dtsi` is common to
-both); Sense only adds IMU/microphone devicetree nodes and enables I2C0 for
-them, so nothing pin-related depends on getting this choice right beyond
-those two unused peripherals.
-
-USB IDs: `2886:0045` is the **UF2 bootloader**, which also exposes the
-`XIAO-SENSE` mass-storage drive. With this firmware running, the board
-enumerates as `Zephyr_Project_CDC_ACM_serial_backend`, not under Seeed's VID.
-
+Running firmware enumerates as `Zephyr_Project_CDC_ACM_serial_backend`; `2886:0045` + drive `XIAO-SENSE` is the UF2 bootloader.
 LEDs are active-low on `led0` = red, `led1` = green, `led2` = blue.
 
 The board has **no on-board debug probe**, so `west flash` does not work.
@@ -115,28 +105,7 @@ expanded into the form `GPIO_DT_SPEC_GET()` needs, and the build fails.
 The board layer's function button is `DK_BTN1`, i.e. the first `/buttons`
 child. With only one button declared, `DK_BTN2_MSK` can never fire.
 
-Flash is ~83% full, so `CONFIG_LTO=y` is required to fit. Measured footprint:
-668,108 B flash (82.80% of the 788 KB app partition), 183,316 B RAM (69.93%).
+Flash is ~83% full: `CONFIG_LTO=y` is required to fit.
 
-## Current implementation status
-
-Fully implemented and hardware-verified against a real mains load:
-
-| Feature | Status |
-| --- | --- |
-| Commissions onto a Matter fabric | Confirmed |
-| OnOff both ways: controller writes drive the relay, the button reports back | Confirmed |
-| ElectricalPowerMeasurement: live power/voltage/current, seen by Home Assistant | Confirmed, calibrated against real mains |
-| ElectricalEnergyMeasurement: cumulative energy, readable and reporting | Confirmed |
-| Long-press factory reset | Confirmed |
-| BL0937 pulse counting, unit conversion, calibration | Confirmed against real mains load |
-| Persisted OnOff and cumulative energy survive a power cut | Confirmed |
-| Over-power trip | Confirmed to fire |
-| Relay/LED GPIO wiring against the real header | Confirmed |
-
-Confirmed live: pairing this firmware into Home Assistant produced a device
-with switch, power, voltage and current entities discovered straight from the
-data model, and the mains bring-up has been completed — the BL0937
-calibration constants have been checked against a real load and the
-over-power protection has been exercised and fires correctly. See
-`docs/smart-plug-plan.md` for the bring-up procedure.
+## Status
+Everything is hardware-verified against a real mains load, including BL0937 calibration and the over-power trip (bring-up procedure in `docs/smart-plug-plan.md`). The `esp32h2-matter-plug` port reuses this calibration only as a placeholder.
